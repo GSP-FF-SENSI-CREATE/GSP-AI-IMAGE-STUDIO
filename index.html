@@ -519,6 +519,84 @@ function escapeHTML(value){
 }
 </script>
 
+<section id="gspGallery" style="max-width:1100px;margin:35px auto;padding:20px;background:#11142c;border:1px solid #795cff;border-radius:20px;color:white;">
+  <h2 style="color:#a99cff;">MY IMAGE GALLERY</h2>
+  <p style="color:#aaa;">Save and download your reference photos.</p>
+  <button id="saveGalleryPhoto" style="padding:12px 18px;background:linear-gradient(90deg,#006dff,#9b5cff);color:white;border:0;border-radius:10px;">
+    + Save Reference Photo
+  </button>
+  <button id="clearGallery" style="padding:12px 18px;background:#30205d;color:white;border:0;border-radius:10px;">
+    Clear Gallery
+  </button>
+  <div id="galleryGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:20px;"></div>
+</section>
+
+<script>
+const galleryKey = "gsp_image_gallery";
+
+function showGallery() {
+  const grid = document.getElementById("galleryGrid");
+  grid.replaceChildren();
+
+  const photos = JSON.parse(localStorage.getItem(galleryKey) || "[]");
+
+  photos.forEach((photo, index) => {
+    const card = document.createElement("div");
+    card.style.cssText = "background:#202044;padding:10px;border-radius:12px;";
+
+    const img = document.createElement("img");
+    img.src = photo;
+    img.style.cssText = "width:100%;border-radius:8px;";
+
+    const link = document.createElement("a");
+    link.href = photo;
+    link.download = "GSP-Image-" + (index + 1) + ".jpg";
+    link.textContent = "Download";
+    link.style.cssText = "display:block;color:#a99cff;padding:10px;text-align:center;";
+
+    card.append(img, link);
+    grid.append(card);
+  });
+}
+
+document.getElementById("saveGalleryPhoto").onclick = function() {
+  const file = document.getElementById("fileInput").files[0];
+
+  if (!file || !file.type.startsWith("image/")) {
+    alert("Please upload a reference photo first.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function() {
+    try {
+      const photos = JSON.parse(localStorage.getItem(galleryKey) || "[]");
+      photos.unshift(reader.result);
+
+      if (photos.length > 10) photos.pop();
+
+      localStorage.setItem(galleryKey, JSON.stringify(photos));
+      showGallery();
+      alert("Photo saved in your gallery!");
+    } catch (error) {
+      alert("Storage full. Clear some gallery photos first.");
+    }
+  };
+
+  reader.readAsDataURL(file);
+};
+
+document.getElementById("clearGallery").onclick = function() {
+  if (confirm("Clear all gallery photos?")) {
+    localStorage.removeItem(galleryKey);
+    showGallery();
+  }
+};
+
+showGallery();
+</script>
+  
 </body>
         </html>
         
